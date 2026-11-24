@@ -1,81 +1,104 @@
 # Macro Calculator
 
-Daily calories and protein, carb and fat targets in four short steps: about you, your body, how
-active you are, and your goal (lose fat, maintain or build muscle).
+A free macro calculator, food log and weekly coach in one installable web app. Four short
+questions give daily calories and protein, carb and fat targets. A log with a barcode scanner
+tracks weight and food, and a weekly check-in works out what your body really burns from that
+log and adjusts the targets.
 
 **Live:** https://samaadturner.github.io/macro-calculator/
 
 <p>
-  <img src="docs/screenshots/goal-step.png" alt="Goal step with goal cards and a pace choice" width="200">
-  <img src="docs/screenshots/results.png" alt="Results page with a macro ring and grams per macro" width="200">
-  <img src="docs/screenshots/log.png" alt="Log tab with the weight trend chart and the history" width="200">
-  <img src="docs/screenshots/checkin.png" alt="Check-in tab with the estimated maintenance and suggested targets" width="200">
-  <img src="docs/screenshots/results-dark.png" alt="The results page in dark mode" width="200">
+  <img src="docs/screenshots/results.png" alt="Plan tab: daily calories in a macro ring with grams per macro, and the Scan food button" width="200">
+  <img src="docs/screenshots/scan.png" alt="Scan food sheet: camera view with a framing box around a barcode" width="200">
+  <img src="docs/screenshots/scan-servings.png" alt="A scanned energy bar: serving size, number of servings and the label's calories and macros" width="200">
+  <img src="docs/screenshots/food-search.png" alt="Food search in the Log tab with a list of yogurts found" width="200">
+  <img src="docs/screenshots/log.png" alt="Log tab: weight trend chart and the history of logged days" width="200">
+  <img src="docs/screenshots/checkin.png" alt="Check-in tab: estimated maintenance from the log and suggested targets" width="200">
+  <img src="docs/screenshots/results-dark.png" alt="The Plan tab in dark mode" width="200">
 </p>
 
-No sign-up and no server. Answers, saved plans and the log stay in the browser's local storage,
-so a returning visitor lands straight on their results. It installs to a phone's home screen
-and works offline.
+No sign-up, no ads and no server of its own. Answers, plans and the log stay in the browser's
+local storage; the only thing that leaves the device is a food search or a barcode, and only
+when you ask for one. It installs to a phone's home screen and works offline.
 
 ## What it does
 
-- Four steps, one group of questions per screen, with messages next to the field that needs fixing.
+### Plan
+
+- Four steps, one group of questions per screen (about you, your body, how active you are, your
+  goal), with messages next to the field that needs fixing.
 - Pounds and feet or kilograms and centimetres. Switching converts both weight and height, and
   switching back and forth never changes the numbers.
-- Results: a ring of calories by macro, grams and share for each macro, a goal switcher that
-  updates the numbers right away, grams per meal for 3 to 6 meals, and the working behind the
-  numbers.
+- Results: a ring of calories by macro, grams and share for each macro, a goal switcher and a
+  pace choice that update the numbers right away, grams per meal for 3 to 6 meals, and the
+  working behind the numbers.
 - Save up to ten plans on the device, copy a plan as text, or share it from a phone.
-- Install it from the browser (Add to Home Screen, or the install button in Chrome and Edge). After
+
+### Log and food
+
+- Each day's weight, calories and optional protein, carbs and fats, with a tick for "not all of
+  this day's food is logged".
+- A chart of each weigh-in and a smoothed trend (an exponential moving average that moves 10%
+  toward each new weigh-in, from John Walker's *The Hacker's Diet*), the trend weight and the
+  change over the last 7 days. The chart has a hover readout and can be read with the arrow
+  keys; the history table lists every number.
+- **Scan food:** a button on every tab opens the camera with a box to line the barcode up in,
+  a moving scan line, a flashlight button on phones whose camera has one, and a short buzz when
+  a code is read. The digits can be typed instead. From the Plan or Check-in tab the food is
+  saved into today; on the Log tab it fills the form, so the day is saved as usual.
+- **Food search:** the Log form has an "Add from a food" panel to search by name or barcode.
+- **Servings like the big logging apps:** a serving size (the one printed on the package, or
+  grams or millilitres) and a number of servings that starts at 1. One serving shows the
+  label's own numbers. Several foods add up into the day's totals.
+- Export the log as a JSON backup and import it on another device, or import daily totals from
+  another app's CSV export (see below).
+
+### Weekly check-in
+
+- After about two weeks of logging, the Check-in tab estimates your real maintenance from the
+  weight trend and the calories logged, mixes it with the formula by how certain each is, and
+  suggests new targets. How it works is below.
+- During a fat loss phase it offers a 1 or 2 week maintenance break, and suggests one after 12
+  weeks of fat loss in a row. The fat loss targets come back by themselves when the break ends.
+- An optional weekly reminder is a calendar file you add to your own calendar.
+
+### Built for everyday use
+
+- Habits that do not punish a missed day: no streaks, badges or daily nags.
+- Every tab ends with a short line for anyone stressed about food or weight, with ANAD's free
+  US helpline and 988.
+- Installs from the browser (Add to Home Screen, or the install button in Chrome and Edge). After
   the first visit a service worker keeps a copy of every file, so the app opens and saves with
   no connection. When a new version is out, a banner offers Reload; it never reloads by itself,
   so a half-typed log entry is not lost.
-- A daily log (the Log tab): weight, calories eaten and optional protein, carbs and fats for
-  each day, with a tick for "not all of this day's food is logged". A chart shows each weigh-in and a smoothed trend (an exponential moving average
-  that moves 10% toward each new weigh-in, from John Walker's *The Hacker's Diet*), the trend
-  weight, and how much it moved over the last 7 days. The chart has a hover readout and can be
-  read with the arrow keys; the history table below it lists every number.
-- Add from a food: search [Open Food Facts](https://world.openfoodfacts.org) by name or barcode
-  (typed, or scanned with the camera in any browser), pick the amount the way the big logging
-  apps do it (a serving size, the one on the package or grams / millilitres, and a number of
-  servings that starts at 1), and its calories and macros are added to the day being typed. Several foods add
-  up; the day is still saved as a daily total. Searches go to their search service
-  (search.openfoodfacts.org), which returns names and brands; picking one loads that
-  product's numbers. Only the search words, the picked product's code or the barcode are
-  sent; nothing from the log leaves the device. Searches run when you press Search, never while
-  typing, and the app stays under Open Food Facts' limits (8 searches and 12 barcode lookups a
-  minute, against their 10 and 15). Typed barcodes are checked with their check digit before a
-  lookup is spent. Food data is under the Open Database License.
-- A "Scan food" button on every tab (bottom right) opens the camera straight away, with a box
-  to line the barcode up in, a moving scan line, a flashlight button on phones whose camera has
-  one, and a short buzz when a code is read. After the amount,
-  the food goes into today's log; on the Log tab it fills the form instead, like the panel
-  there. Browsers with a built-in barcode reader (Chrome on Android) use it; the others
-  (Safari, Firefox, Chrome on Windows) load a bundled one, [zxing-wasm](https://github.com/Sec-ant/zxing-wasm)
-  through [barcode-detector](https://github.com/Sec-ant/barcode-detector), the first time the
-  camera opens. Its 950 KB WebAssembly file is served from this site, not a CDN, and is not part
-  of the offline copy (a lookup needs the internet anyway).
-- A weekly check-in (the Check-in tab) that estimates what you really burn from your log and
-  suggests new targets. See below.
-- Export the log as a JSON backup and import it on another device. Days in the backup replace
-  the same days on the device; anything unreadable is skipped and counted.
-- Import daily totals from another app's CSV export (Cronometer's daily nutrition or biometrics
-  export, MyFitnessPal's nutrition or measurement summary, or a spreadsheet). The columns are
-  guessed from common header names (Date or Day; Energy (kcal) or Calories; Protein, Carbs or
-  Carbohydrates, Fat; Weight) and shown as dropdowns to check or change before anything is
-  saved, with a preview of the days. Rows on the same day are added up (one row per meal
-  becomes the day's total), a file with one measurement per row (Day, Metric, Unit, Amount)
-  is read for body weight only in each row's unit, and a Completed column set to false
-  imports the day as not complete. Imported food replaces that day's food and keeps its
-  weigh-in, and the other way round.
-- Habits that do not punish a missed day: no streaks, badges or daily nags. An optional weekly
-  check-in reminder is a calendar file you add to your own calendar (the app cannot send
-  notifications without a server). During a fat loss phase the check-in offers a 1 or 2 week
-  maintenance break, and after 12 weeks of fat loss in a row it suggests one; the fat loss
-  targets come back by themselves when the break ends. Every tab ends with a short line for
-  anyone stressed about food or weight, with ANAD's free US helpline and 988.
 - Light and dark themes in warm gym colours (cream walls, wood, black iron), following the
   phone's setting.
+
+## Food data and the scanner
+
+- Food comes from [Open Food Facts](https://world.openfoodfacts.org), a free public database
+  (Open Database License). Name searches go to their search service (search.openfoodfacts.org),
+  which returns names and brands; picking a result, or scanning or typing a barcode, loads that
+  product. Only the search words, the product code or the barcode are sent.
+- US labels give numbers per serving. Open Food Facts keeps those ("_serving" values) next to
+  per-100 g ones, and one serving uses the label's own numbers, so it matches the package.
+  Drinks are counted in millilitres. A product with no serving size on file is counted by
+  weight, starting at 100 g, and the page says so.
+- Searches run when you press Search, never while typing, and the app stays under Open Food
+  Facts' limits (8 searches and 12 product lookups a minute, against their 10 and 15). Typed
+  barcodes are checked with their check digit before a lookup is spent.
+- Barcodes are read by the browser's own reader where it has one (Chrome on Android). Other
+  browsers (Safari, Firefox, Chrome on Windows) load a bundled one,
+  [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) through
+  [barcode-detector](https://github.com/Sec-ant/barcode-detector), the first time the camera
+  opens. Its 950 KB WebAssembly file is served from this site, not a CDN, and is not part of the
+  offline copy (a lookup needs the internet anyway).
+- The CSV import reads Cronometer's daily nutrition or biometrics export, MyFitnessPal's
+  nutrition or measurement summary, or a spreadsheet. Columns are guessed from common header
+  names and shown as dropdowns to check before anything is saved, with a preview of the days.
+  Rows on the same day are added up (one row per meal becomes the day's total), a file with one
+  measurement per row is read for body weight, and a Completed column set to false imports the
+  day as not complete.
 
 ## How the numbers are worked out
 
@@ -275,13 +298,13 @@ above and in [`sim/study.ts`](sim/study.ts). No real-user results are claimed.
 
 ## Built with
 
-React 18 and TypeScript on Vite. No UI or chart library: the ring is a small SVG component and
-the styles are one CSS file of design tokens (colours, type, spacing) in
+React 18 and TypeScript on Vite. No UI or chart library: the ring and the weight chart are small
+SVG components, and the styles are one CSS file of design tokens (colours, type, spacing) in
 [`src/styles.css`](src/styles.css), with a light set and a dark set. The macro colours were
-checked for colour-blind separation and contrast against both card colours. Fonts (Inter and Barlow Condensed) are bundled, not loaded
-from Google. The offline copy and the app manifest come from
-[vite-plugin-pwa](https://vite-pwa-org.netlify.app/) (Workbox), which lists every built file by
-its hashed name; the icons are drawn from the favicon by
+checked for colour-blind separation and contrast against both card colours. Fonts (Inter and
+Barlow Condensed) are bundled, not loaded from Google. The offline copy and the app manifest
+come from [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) (Workbox), which lists every built
+file by its hashed name; the icons are drawn from the favicon by
 [`scripts/make-icons.mjs`](scripts/make-icons.mjs).
 
 ```
@@ -290,47 +313,57 @@ src/
   form.ts       form state, unit switching, which step is complete
   storage.ts    local storage, guarded against blocked or broken data
   log/          the daily log: dates, entries, form checks, trend, backup files, CSV import
-  food/         Open Food Facts lookups and the barcode reader
-  coach/        the weekly check-in: the expenditure estimate and saved check-ins
-  components/   the steps, the results page, the ring, the log and check-in pages and the weight chart
+  food/         Open Food Facts lookups, servings, and the barcode reader
+  coach/        the weekly check-in: the expenditure estimate, check-ins, maintenance breaks
+  components/   the plan steps and results, the log, check-in and scan screens, the charts
 sim/            the simulation study: body model, simulated people, settings search
 e2e/            Playwright tests, including axe accessibility scans
 ```
 
 ## Tests
 
-- **187 unit tests** (Vitest) for the math (worked examples and 9,000 generated plans), the checks, unit switching, storage, the new-version banner, CSV import (quoting, meal rows, a Completed column, per-measurement weights, date orders, merging), the log
-  (dates across month ends and daylight saving, the trend after gaps, backup files), the chart, and the check-in (hand-worked
-  energy per kg and expenditure examples, scale noise, missed weigh-ins and calories, the 35-day window, the weekly limit, forgotten-meal days, ticked days, fasting
-  days, patchy logs, splitting at gaps), maintenance breaks (saving, when one is running, counting weeks of fat loss), the reminder calendar file, food lookups (reading search results and products, label servings and their own numbers, drinks in ml, kJ-only products, scaling to grams, barcode check digits, the
-  per-minute limit, errors, adding foods to the day without rounding drift, saving a scanned food into a day and refusing amounts over the limits), and the
-  simulation (seeded random numbers, energy balance, the water drop, holidays, gaps and forgotten meals, ticks and rough guesses, repeatable results). Every bug
-  fixed in the old single-file version has a test, and one test runs 360 combinations of sex,
-  goal, activity and extreme bodies to check no macro goes negative and the shares add to 100.
-- **82 end-to-end tests** (Playwright) on a desktop and a touch phone screen (162 runs; one
-  test is mouse-only and one is touch-only), against the production build. They cover the full flow in both unit systems, every error message, unit
-  switching, the goal pace, the calorie floor (and that it never goes above maintenance), the under-18 rule, pill rows on a 320 px phone, saved plans, returning visitors, broken saved
-  data, keyboard use, mouse hover versus touch on the ring, no sideways scrolling, logging,
-  editing and deleting days, the not-complete tick, backup export and import, CSV import (meal rows into daily totals, a per-measurement weight file, a
-  bad file, cancel), the app manifest and icons, working out a plan and saving a log day with the network off, the chart with the keyboard, the check-in (exact numbers checked
-  against a separate Python version, saving, the weekly limit, a forgotten-meal day, a ticked day, a patchy log, the link from the Plan tab, three tabs on a 320 px phone), maintenance breaks (taking, saving, reloading, ending, the
-  12-week suggestion, a finished break), the reminder download, the support line on every tab, food search and barcode lookup against a fake Open Food Facts
-  (two foods adding up, Enter searching instead of saving, a product with no calories, a bad
-  check digit, a missing product,
-  a busy or unreachable service, a camera scan), the scan button on every tab (saving into
-  today from the Plan tab, filling the form on the Log tab, serving size and number of
-  servings, switching to grams, the flashlight, the buzz, no camera, a refused camera,
-  closing mid-scan stops the camera, and the bundled reader decoding a real EAN-13 drawn on a
-  fake camera, with its .wasm file served from the site), and an
-  [axe](https://github.com/dequelabs/axe-core) scan for WCAG 2.1 A and AA rules on every step,
-  with and without errors showing, in light and dark mode.
+**187 unit tests** (Vitest):
+
+- the plan math: worked examples, 9,000 generated plans checked against a separate version
+  written from the papers, and 360 extreme bodies with no negative macro and shares adding to 100
+- form checks, unit switching, storage and the new-version banner
+- the log: dates across month ends and daylight saving, the trend after gaps, backup files,
+  CSV import (quoting, meal rows, a Completed column, per-measurement weights, date orders,
+  merging)
+- the check-in: hand-worked energy per kg and expenditure examples, scale noise, missed
+  weigh-ins and calories, the 35-day window, the weekly limit, forgotten-meal days, ticked days,
+  fasting days, patchy logs, splitting at gaps, maintenance breaks and the reminder file
+- food: reading search results and products, label servings and their own numbers, drinks in
+  ml, kJ-only products, barcode check digits, the per-minute limit, errors, and adding foods to a
+  day without rounding drift or past the log's limits
+- the simulation: seeded random numbers, energy balance, the water drop, holidays, gaps,
+  forgotten meals and repeatable results
+
+**82 end-to-end tests** (Playwright) against the production build, on a desktop and a touch
+phone screen (162 runs; one test is mouse-only and one touch-only):
+
+- the plan: the full flow in both unit systems, every error message, unit switching, the pace,
+  the calorie floor (never above maintenance), the under-18 rule, saved plans, returning
+  visitors, broken saved data, keyboard use, hover versus touch on the ring, a 320 px phone
+- the log: logging, editing and deleting days, the not-complete tick, the chart with the
+  keyboard, backup export and import, CSV import
+- the check-in: exact numbers checked against a separate Python version, saving, the weekly
+  limit, part-logged and patchy logs, maintenance breaks, the reminder download
+- food and scanning, with Open Food Facts and the camera faked: search, servings and switching
+  to grams, two foods adding up, a missing product or one with no calories, a busy or
+  unreachable service, the Scan food button on every tab, the flashlight and the buzz, no
+  camera or a refused camera, closing mid-scan stops the camera, and the bundled reader
+  decoding a real EAN-13 drawn on a fake camera with its .wasm served from the site
+- offline use, the app manifest and icons, the support line on every tab, and an
+  [axe](https://github.com/dequelabs/axe-core) scan for WCAG 2.1 A and AA rules on every screen,
+  with and without errors showing, in light and dark mode
 
 GitHub Actions runs lint, type checks, unit tests, the build and the end-to-end tests on every
 push. The site is deployed to GitHub Pages from `main` only after all of them pass.
 
 ## Run it locally
 
-Needs Node 20 or newer.
+Needs Node 22.12 or newer (Vitest 5 asks for it).
 
 ```bash
 git clone https://github.com/SamaadTurner/macro-calculator.git
@@ -353,37 +386,29 @@ npm run dev            # http://localhost:5173/macro-calculator/
 - The Plan tab shows the formula; the measured targets are on the Check-in tab (the Plan tab
   links to the latest one).
 - The check-in's accuracy is measured on simulated people only (see above), not real users.
-- US labels give numbers per serving. Open Food Facts keeps those ("_serving" values) next to
-  per-100 g ones, and one serving uses the label's own numbers, so it matches the package. A
-  product with no serving size on file is counted by weight, starting at 100 g, and the page
-  says so; the first version counted everything in grams from 100 g, which gave numbers far
-  from the label when the user expected one serving.
-- Food data comes from volunteers and can be wrong or missing; the panel says to check the
-  label. It is strongest for packaged foods; plain foods ("chicken breast") give mixed results.
-  Open Food Facts asks apps to name themselves in the User-Agent; a web page cannot, and an
-  extra header made Chrome's CORS preflight fail, so requests are plain and carry the browser's
-  own User-Agent. Their older search address (/cgi/search.pl) answered 503 often enough in
-  testing that the app uses the newer search service instead. The camera needs
-  permission; without it, or without a camera, the digits can be typed. Scanning was tested
-  with a fake camera only, not yet on real phones.
-- The weekly reminder is a calendar event, not a notification from the app. The support line
-  gives US numbers; elsewhere it points to a doctor.
 - Days with no food logged are left out of the check-in, but a gap where you ate more than
   usual still pulls the estimate low (the page says so when under 70% of days are logged, and
   the estimate leans on the formula). A forgotten meal you did not tick is only caught when the
   day comes out under half your usual; a smaller miss still counts.
+- Food data comes from volunteers and can be wrong or missing; the app says to check the label.
+  It is strongest for packaged foods; plain foods ("chicken breast") give mixed results.
+- Open Food Facts asks apps to name themselves in the User-Agent. A web page cannot, and an extra
+  header made Chrome's CORS preflight fail, so requests are plain and carry the browser's own
+  User-Agent. Their older search address (/cgi/search.pl) answered 503 often enough in testing
+  that the app uses the newer search service.
+- The camera needs permission; without it, or without a camera, the digits can be typed. The
+  flashlight button only shows where the browser allows it (most Android phones, not iPhones).
 - The log is kept in this browser's local storage (a few hundred bytes a day, so years fit
   well under the browser's limit). Clearing site data deletes it, which is why there is an
   export button. There is no account or sync.
 - The CSV import was tested on sample files laid out from public descriptions of the
-  Cronometer and MyFitnessPal exports, not on real exports, whose exact headers could not be
-  confirmed. A file whose columns are not guessed can still be imported by picking them in the
-  dropdowns. Imports must be one file at a time (food and weight files one after the other).
-- `npm audit` reported no advisories on 2026-11-23, after moving the build and test tools to
-  Vite 8, Vitest 5 and typescript-eslint 8. `package.json` pins workbox-build's copy of glob to
-  14 (the version it asks for has a moderate advisory); the service worker it builds lists the
-  same files. Lint runs on ESLint 10 with a flat config (`eslint.config.js`). Browser tests run on
-  Playwright 1.65.
+  Cronometer and MyFitnessPal exports, not on real exports. A file whose columns are not
+  guessed can still be imported by picking them in the dropdowns, one file at a time.
+- The weekly reminder is a calendar event, not a notification from the app. The support line
+  gives US numbers; elsewhere it points to a doctor.
+- `npm audit` reported no advisories on 2026-11-24. `package.json` pins workbox-build's copy of
+  glob to 14 (the version it asks for has a moderate advisory); the service worker it builds
+  lists the same files.
 
 ## License
 
