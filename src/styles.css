@@ -1703,7 +1703,6 @@ a.btn {
   gap: 6px;
   max-height: 320px;
   overflow-y: auto;
-  margin: 0;
   padding: 0;
   list-style: none;
 }
