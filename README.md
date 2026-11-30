@@ -104,7 +104,10 @@ when you ask for one. It installs to a phone's home screen and works offline.
   names and shown as dropdowns to check before anything is saved, with a preview of the days.
   Rows on the same day are added up (one row per meal becomes the day's total), a file with one
   measurement per row is read for body weight, and a Completed column set to false imports the
-  day as not complete.
+  day as not complete (it can be picked by hand when its name is not guessed). Several files
+  can be imported at once, each with its own column check and one preview for all of them: a
+  food file and a weight file fill in different parts of the same day, and where two files both
+  have food or weight for a day, the one listed later is used.
 
 ## How the numbers are worked out
 
@@ -328,14 +331,14 @@ e2e/            Playwright tests, including axe accessibility scans
 
 ## Tests
 
-**192 unit tests** (Vitest):
+**196 unit tests** (Vitest):
 
 - the plan math: worked examples, 9,000 generated plans checked against a separate version
   written from the papers, and 360 extreme bodies with no negative macro and shares adding to 100
 - form checks, unit switching, storage, the new-version banner and the What's new banner
 - the log: dates across month ends and daylight saving, the trend after gaps, backup files,
   CSV import (quoting, meal rows, a Completed column, per-measurement weights, date orders,
-  merging)
+  merging, several files)
 - the check-in: hand-worked energy per kg and expenditure examples, scale noise, missed
   weigh-ins and calories, the 35-day window, the weekly limit, forgotten-meal days, ticked days,
   fasting days, patchy logs, splitting at gaps, maintenance breaks and the reminder file
@@ -345,14 +348,15 @@ e2e/            Playwright tests, including axe accessibility scans
 - the simulation: seeded random numbers, energy balance, the water drop, holidays, gaps,
   forgotten meals and repeatable results
 
-**89 end-to-end tests** (Playwright) against the production build, on a desktop and a touch
-phone screen (176 runs; one test is mouse-only and one touch-only):
+**91 end-to-end tests** (Playwright) against the production build, on a desktop and a touch
+phone screen (180 runs; one test is mouse-only and one touch-only):
 
 - the plan: the full flow in both unit systems, every error message, unit switching, the pace,
   the calorie floor (never above maintenance), the under-18 rule, saved plans, returning
   visitors, broken saved data, keyboard use, hover versus touch on the ring, a 320 px phone
 - the log: logging, editing and deleting days, the not-complete tick, the chart with the
-  keyboard, backup export and import, CSV import
+  keyboard, backup export and import, CSV import (a hand-picked Completed column, several files
+  at once, a broken file among good ones, removing a file)
 - the check-in: exact numbers checked against a separate Python version, saving, the weekly
   limit, part-logged and patchy logs, maintenance breaks, the reminder download
 - food and scanning, with Open Food Facts and the camera faked: search, servings and switching
@@ -411,7 +415,7 @@ npm run dev            # http://localhost:5173/macro-calculator/
   export button. There is no account or sync.
 - The CSV import was tested on sample files laid out from public descriptions of the
   Cronometer and MyFitnessPal exports, not on real exports. A file whose columns are not
-  guessed can still be imported by picking them in the dropdowns, one file at a time.
+  guessed can still be imported by picking them in the dropdowns.
 - The weekly reminder is a calendar event, not a notification from the app. The support line
   gives US numbers; elsewhere it points to a doctor.
 - `npm audit` reported no advisories on 2026-11-24. `package.json` pins workbox-build's copy of
