@@ -53,7 +53,7 @@ test('imports meal rows as daily totals after checking the columns', async ({ pa
   await expect(nov20).toContainText('181 lb')
   await expect(nov20).toContainText('2,100 cal')
   await expect(nov20).toContainText('P 137 · C 215 · F 73')
-  await expect(page.getByRole('button', { name: 'Choose a CSV file' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Choose CSV files' })).toBeVisible()
 })
 
 test('imports body weight from a file with one measurement per row', async ({ page }) => {
@@ -75,8 +75,50 @@ test('says why a file cannot be imported, and cancel leaves the log alone', asyn
 
   await page.getByLabel('CSV file').setInputFiles(mealFile)
   await page.getByRole('button', { name: 'Cancel' }).click()
-  await expect(page.getByRole('button', { name: 'Choose a CSV file' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Choose CSV files' })).toBeVisible()
   await expect(page.locator('.log-table')).toHaveCount(0)
+})
+
+test('a Completed column with another name can be picked by hand', async ({ page }) => {
+  await openLog(page)
+  await page.getByLabel('CSV file').setInputFiles(csv('days.csv', ['Date,Calories,Logged all', '2026-11-20,2000,yes', '2026-11-21,900,no']))
+  const completed = page.getByLabel('Day completed (yes / no)')
+  await expect(completed).toHaveValue('')
+  await expect(page.getByTestId('import-preview')).not.toContainText('not complete')
+  await completed.selectOption({ label: 'Logged all' })
+  await expect(page.getByTestId('import-preview')).toContainText('2 days from Nov 20 to Nov 21: 2 with calories, 0 with weight. 1 marked not complete.')
+  await expect(page.getByTestId('import-preview')).toContainText('Nov 21900 cal · not complete')
+  await page.getByRole('button', { name: 'Import 2 days' }).click()
+  await expect(page.getByRole('row', { name: /Nov 21/ })).toContainText('not complete', { ignoreCase: true })
+})
+
+test('imports several files at once: food from one, weight from another', async ({ page }) => {
+  await openLog(page)
+  const weights = csv('biometrics.csv', ['Day,Group,Metric,Unit,Amount', '2026-11-20,,Weight,lbs,181', '2026-11-22,,Weight,lbs,180.4'])
+  await page.getByLabel('CSV file').setInputFiles([mealFile, weights, csv('empty.csv', ['Date,Calories'])])
+  // The broken file is named and left out; the other two are checked one by one
+  await expect(page.locator('.toast')).toHaveText('empty.csv: That file has no rows to import.')
+  const food = page.getByRole('group', { name: 'Nutrition-Summary.csv' })
+  const body = page.getByRole('group', { name: 'biometrics.csv' })
+  await expect(food.getByLabel('Calories', { exact: true })).toHaveValue('3')
+  await expect(body.getByText('One measurement per row, so only body weight is read.')).toBeVisible()
+  await expect(page.getByTestId('import-preview')).toContainText(
+    '3 days from Nov 20 to Nov 22: 2 with calories, 2 with weight. 1 days are in more than one file;',
+  )
+
+  // A file added later joins the list, and one can be removed again
+  await page.getByLabel('CSV file').setInputFiles(csv('extra.csv', ['Date,Calories', '2026-11-19,1800']))
+  await expect(page.getByTestId('import-preview')).toContainText('4 days from Nov 19 to Nov 22')
+  await page.getByRole('button', { name: 'Remove extra.csv' }).click()
+  await expect(page.getByRole('group', { name: 'extra.csv' })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Import 3 days' }).click()
+  await expect(page.locator('.toast')).toHaveText('Imported 3 days from 2 files')
+  const nov20 = page.getByRole('row', { name: /Nov 20/ })
+  await expect(nov20).toContainText('181 lb')
+  await expect(nov20).toContainText('2,100 cal')
+  await expect(page.getByRole('row', { name: /Nov 22/ })).toContainText('180.4 lb')
+  await expect(page.getByRole('row', { name: /Nov 19/ })).toHaveCount(0)
 })
 
 test('the column check passes axe in light and dark mode', async ({ page }) => {
@@ -84,7 +126,7 @@ test('the column check passes axe in light and dark mode', async ({ page }) => {
     await page.emulateMedia({ colorScheme })
     await openLog(page)
     await page.reload() // a fresh page for each scheme, so the file box is back
-    await page.getByLabel('CSV file').setInputFiles(csv('weights.csv', ['Date,Weight', '2026-11-21,180', '2026-11-22,179.6']))
+    await page.getByLabel('CSV file').setInputFiles([mealFile, csv('weights.csv', ['Date,Weight', '2026-11-21,180', '2026-11-22,179.6'])])
     await expect(page.getByRole('radio', { name: 'lb' }).last()).toBeChecked()
     // The page fades in; scanning mid-fade would measure half-transparent colours.
     await page.locator('.log').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
