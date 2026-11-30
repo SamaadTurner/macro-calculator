@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { lbToKg } from '../engine/units'
-import { csvToEntries, guessMapping, mergeImport, parseCsv, readCsv } from './csvImport'
+import { combineImports, csvToEntries, guessMapping, mergeImport, parseCsv, readCsv } from './csvImport'
 import type { CsvFile } from './csvImport'
 
 const TODAY = '2026-11-23'
@@ -144,5 +144,49 @@ describe('merging into the log', () => {
   it('keeps food when importing weigh-ins', () => {
     const merged = mergeImport(current, [{ date: '2026-11-19', weightKg: 81.5 }])
     expect(merged.entries[0]).toEqual({ date: '2026-11-19', weightKg: 81.5, calories: 1500, protein: 100, incomplete: true })
+  })
+})
+
+describe('the Completed column picked by hand', () => {
+  it('reads a column with another name once the user picks it', () => {
+    const file = fileFrom(['Date,Calories,Logged all', '2026-11-20,2000,yes', '2026-11-21,900,no'].join('\n'))
+    const guessed = guessMapping(file)
+    expect(guessed.completed).toBeNull()
+    expect(csvToEntries(file, guessed, TODAY).entries.some(entry => entry.incomplete)).toBe(false)
+    const entries = csvToEntries(file, { ...guessed, completed: 2 }, TODAY).entries
+    expect(entries).toEqual([
+      { date: '2026-11-20', calories: 2000 },
+      { date: '2026-11-21', calories: 900, incomplete: true },
+    ])
+  })
+})
+
+describe('several files at once', () => {
+  it('fills food from one file and weight from another, and counts days found in both', () => {
+    const combined = combineImports([
+      [
+        { date: '2026-11-20', calories: 2100, protein: 150 },
+        { date: '2026-11-21', calories: 1900 },
+      ],
+      [
+        { date: '2026-11-21', weightKg: 81.6 },
+        { date: '2026-11-22', weightKg: 81.4 },
+      ],
+    ])
+    expect(combined.entries).toEqual([
+      { date: '2026-11-20', calories: 2100, protein: 150 },
+      { date: '2026-11-21', calories: 1900, weightKg: 81.6 },
+      { date: '2026-11-22', weightKg: 81.4 },
+    ])
+    expect(combined.inSeveralFiles).toBe(1)
+  })
+
+  it('uses the later file when two files both have food for a day', () => {
+    const combined = combineImports([[{ date: '2026-11-20', calories: 2100, protein: 150, incomplete: true }], [{ date: '2026-11-20', calories: 2300 }]])
+    expect(combined.entries).toEqual([{ date: '2026-11-20', calories: 2300 }])
+  })
+
+  it('nothing in, nothing out', () => {
+    expect(combineImports([])).toEqual({ entries: [], inSeveralFiles: 0 })
   })
 })

@@ -219,6 +219,28 @@ export function csvToEntries(file: CsvFile, mapping: CsvMapping, today: string):
   }
 }
 
+export interface CombinedImport {
+  entries: LogEntry[]
+  /** Days found in more than one file. */
+  inSeveralFiles: number
+}
+
+/**
+ * Puts the days from several files together, in the order the files are listed, with the same
+ * rules as importing into the log: a food file and a weight file fill in different parts of a
+ * day, and when two files both have food (or weight) for a day the later file wins.
+ */
+export function combineImports(files: LogEntry[][]): CombinedImport {
+  let combined: LogEntry[] = []
+  const seen = new Map<string, number>()
+  for (const entries of files) {
+    combined = mergeImport(combined, entries).entries
+    for (const entry of entries) seen.set(entry.date, (seen.get(entry.date) ?? 0) + 1)
+  }
+  const inSeveralFiles = [...seen.values()].filter(count => count > 1).length
+  return { entries: combined, inSeveralFiles }
+}
+
 export interface ImportMerge {
   entries: LogEntry[]
   added: number
