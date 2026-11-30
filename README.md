@@ -42,9 +42,10 @@ when you ask for one. It installs to a phone's home screen and works offline.
   toward each new weigh-in, from John Walker's *The Hacker's Diet*), the trend weight and the
   change over the last 7 days. The chart has a hover readout and can be read with the arrow
   keys; the history table lists every number.
-- **Scan food:** a button on every tab opens the camera with a box to line the barcode up in,
-  a moving scan line, a flashlight button on phones whose camera has one, and a short buzz when
-  a code is read. The digits can be typed instead. From the Plan or Check-in tab the food is
+- **Scan food:** a button on every tab opens the camera on the whole screen, like Yuka, with a
+  box to line the barcode up in, a moving scan line, a flashlight button on phones whose camera
+  has one, and a short buzz when a code is read. The X, Escape or "Type the barcode instead"
+  goes back to typing the digits. From the Plan or Check-in tab the food is
   saved into today; on the Log tab it fills the form, so the day is saved as usual.
 - **Food search:** the Log form has an "Add from a food" panel to search by name or barcode.
 - **Servings like the big logging apps:** a serving size (the one printed on the package, or
@@ -52,6 +53,11 @@ when you ask for one. It installs to a phone's home screen and works offline.
   label's own numbers. Several foods add up into the day's totals.
 - Export the log as a JSON backup and import it on another device, or import daily totals from
   another app's CSV export (see below).
+
+- **What's new:** people who used the app before an update see a small banner at the top
+  listing what changed. It stays until they press Got it, is never shown to first-time
+  visitors, and stops by itself after a set date. The list lives in `src/whatsNew.ts`; a new
+  `id` there shows it again for the next update.
 
 ### Weekly check-in
 
@@ -322,11 +328,11 @@ e2e/            Playwright tests, including axe accessibility scans
 
 ## Tests
 
-**187 unit tests** (Vitest):
+**192 unit tests** (Vitest):
 
 - the plan math: worked examples, 9,000 generated plans checked against a separate version
   written from the papers, and 360 extreme bodies with no negative macro and shares adding to 100
-- form checks, unit switching, storage and the new-version banner
+- form checks, unit switching, storage, the new-version banner and the What's new banner
 - the log: dates across month ends and daylight saving, the trend after gaps, backup files,
   CSV import (quoting, meal rows, a Completed column, per-measurement weights, date orders,
   merging)
@@ -339,8 +345,8 @@ e2e/            Playwright tests, including axe accessibility scans
 - the simulation: seeded random numbers, energy balance, the water drop, holidays, gaps,
   forgotten meals and repeatable results
 
-**82 end-to-end tests** (Playwright) against the production build, on a desktop and a touch
-phone screen (162 runs; one test is mouse-only and one touch-only):
+**89 end-to-end tests** (Playwright) against the production build, on a desktop and a touch
+phone screen (176 runs; one test is mouse-only and one touch-only):
 
 - the plan: the full flow in both unit systems, every error message, unit switching, the pace,
   the calorie floor (never above maintenance), the under-18 rule, saved plans, returning
@@ -352,8 +358,10 @@ phone screen (162 runs; one test is mouse-only and one touch-only):
 - food and scanning, with Open Food Facts and the camera faked: search, servings and switching
   to grams, two foods adding up, a missing product or one with no calories, a busy or
   unreachable service, the Scan food button on every tab, the flashlight and the buzz, no
-  camera or a refused camera, closing mid-scan stops the camera, and the bundled reader
+  camera or a refused camera, the scanner filling the screen, the X and Escape stopping the
+  camera, and the bundled reader
   decoding a real EAN-13 drawn on a fake camera with its .wasm served from the site
+- the What's new banner: returning versus first-time visitors, Got it, and its last day
 - offline use, the app manifest and icons, the support line on every tab, and an
   [axe](https://github.com/dequelabs/axe-core) scan for WCAG 2.1 A and AA rules on every screen,
   with and without errors showing, in light and dark mode
