@@ -13,6 +13,7 @@ import { CheckInView } from './components/CheckInView'
 import { SupportLine } from './components/SupportLine'
 import { UpdateBanner } from './components/UpdateBanner'
 import { ScanSheet } from './components/ScanSheet'
+import { WhatsNew } from './components/WhatsNew'
 import { BarcodeIcon } from './components/Icons'
 import type { FoodAmounts } from './log/entries'
 import { addFoodToDay, loadLog, saveLog } from './log/entries'
@@ -162,6 +163,7 @@ export default function App() {
       </header>
 
       <main className="shell">
+        <WhatsNew />
         {tab === 'checkin' ? (
           <CheckInView person={person} planCalories={plan?.calories ?? null} unit={form.unit} showToast={showToast} />
         ) : tab === 'log' ? (
