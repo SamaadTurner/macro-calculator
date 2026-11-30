@@ -38,6 +38,8 @@ async function open(page: Page, hash: string) {
 
 const scanButton = (page: Page) => page.getByRole('button', { name: 'Scan food' })
 const sheet = (page: Page) => page.getByRole('dialog', { name: 'Scan food' })
+const scanner = (page: Page) => page.getByRole('dialog', { name: 'Barcode scanner' })
+const cameraStops = (page: Page) => page.evaluate(() => (window as unknown as { cameraStops: number }).cameraStops)
 
 test('the scan button is on every tab', async ({ page }) => {
   await open(page, '#plan')
@@ -92,10 +94,10 @@ test('a camera with a flashlight gets a flashlight button that turns it on', asy
   await fakeCamera(page, { barcode: yogurt.code, builtInReader: 'blind', torch: true })
   await open(page, '#plan')
   await scanButton(page).click()
-  const flashlight = sheet(page).getByRole('button', { name: 'Flashlight' })
+  const flashlight = scanner(page).getByRole('button', { name: 'Flashlight' })
   await expect(flashlight).toHaveAttribute('aria-pressed', 'false')
   await flashlight.click()
-  await expect(sheet(page).getByRole('button', { name: 'Flashlight off' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(flashlight).toHaveAttribute('aria-pressed', 'true')
   expect(await page.evaluate(() => (window as unknown as { torchSettings: boolean[] }).torchSettings)).toEqual([true])
 })
 
@@ -153,17 +155,61 @@ test('a camera that is refused falls back to typing, and Escape closes the sheet
   await expect(scanButton(page)).toBeVisible()
 })
 
-test('closing the sheet while scanning stops the camera', async ({ page }) => {
+test('the scanner fills the whole screen, and the X stops the camera', async ({ page }) => {
   await fakeProducts(page)
-  // A reader that never finds the code, so the camera keeps running until the sheet closes
+  // A reader that never finds the code, so the camera keeps running until it is closed
   await fakeCamera(page, { barcode: yogurt.code, builtInReader: 'blind' })
   await open(page, '#plan')
   await scanButton(page).click()
-  await expect(sheet(page).getByText('Line up the barcode inside the box')).toBeVisible()
-  expect(await page.evaluate(() => (window as unknown as { cameraStops: number }).cameraStops)).toBe(0)
+  await expect(scanner(page).getByText('Line up the barcode inside the box')).toBeVisible()
+
+  const viewport = page.viewportSize()!
+  for (const element of [scanner(page), scanner(page).getByLabel('Camera view for the barcode')]) {
+    const box = (await element.boundingBox())!
+    expect(box.x).toBe(0)
+    expect(box.y).toBe(0)
+    expect(Math.round(box.width)).toBe(viewport.width)
+    expect(Math.round(box.height)).toBe(viewport.height)
+  }
+  expect(await cameraStops(page)).toBe(0)
+
+  await scanner(page).getByRole('button', { name: 'Stop scanning' }).click()
+  await expect(scanner(page)).toHaveCount(0)
+  await expect.poll(() => cameraStops(page)).toBeGreaterThan(0)
+  // Back on the sheet, ready for the digits or another try
+  await expect(sheet(page).getByRole('button', { name: 'Scan again' })).toBeVisible()
   await sheet(page).getByRole('button', { name: 'Close' }).click()
   await expect(sheet(page)).toBeHidden()
-  await expect.poll(() => page.evaluate(() => (window as unknown as { cameraStops: number }).cameraStops)).toBeGreaterThan(0)
+})
+
+test('Escape while scanning goes back to typing, and a second Escape closes the sheet', async ({ page }) => {
+  await fakeProducts(page)
+  await fakeCamera(page, { barcode: yogurt.code, builtInReader: 'blind' })
+  await open(page, '#plan')
+  await scanButton(page).click()
+  await expect(scanner(page)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(scanner(page)).toHaveCount(0)
+  await expect.poll(() => cameraStops(page)).toBeGreaterThan(0)
+  await expect(sheet(page)).toBeVisible()
+  await sheet(page).getByRole('button', { name: 'Scan again' }).click()
+  await scanner(page).getByRole('button', { name: 'Type the barcode instead' }).click()
+  await expect(scanner(page)).toHaveCount(0)
+  await sheet(page).getByLabel('Or type the barcode').fill(yogurt.code)
+  await sheet(page).getByRole('button', { name: 'Look up' }).click()
+  await expect(sheet(page).getByTestId('scan-chosen')).toContainText('Greek Yogurt')
+  await page.keyboard.press('Escape')
+  await expect(sheet(page)).toBeHidden()
+})
+
+test('the full-screen scanner passes axe', async ({ page }) => {
+  await fakeProducts(page)
+  await fakeCamera(page, { barcode: yogurt.code, builtInReader: 'blind', torch: true })
+  await open(page, '#plan')
+  await scanButton(page).click()
+  await expect(scanner(page).getByText('Line up the barcode inside the box')).toBeVisible()
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(results.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`)).toEqual([])
 })
 
 for (const scheme of ['light', 'dark'] as const) {

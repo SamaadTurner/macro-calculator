@@ -72,3 +72,21 @@ export const BarcodeIcon = ({ size = 24 }: IconProps) => (
   </svg>
 )
 
+
+export const CloseIcon = ({ size = 24 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </svg>
+)
+
+export const FlashlightIcon = ({ size = 24 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M7 3h10v3l-3 4v11h-4V10L7 6V3ZM7 6h10M12 14v2" />
+  </svg>
+)
+
+export const SparkleIcon = ({ size = 20 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16Z" />
+  </svg>
+)

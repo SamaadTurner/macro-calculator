@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FoodItem } from '../food/openFoodFacts'
 import { lookupBarcode } from '../food/openFoodFacts'
 import { canUseCamera } from '../food/barcodeReader'
@@ -22,8 +22,10 @@ interface ScanSheetProps {
 export function ScanSheet({ open, addLabel, onAdd, onClose }: ScanSheetProps) {
   const dialog = useRef<HTMLDialogElement>(null)
 
-  // showModal keeps keyboard focus inside the sheet and closes it with Escape
-  useEffect(() => {
+  // showModal keeps keyboard focus inside the sheet and closes it with Escape. A layout effect,
+  // so the sheet opens before the full-screen scanner inside it (a child's effects run before
+  // its parent's) and the scanner is stacked on top.
+  useLayoutEffect(() => {
     const element = dialog.current
     if (!element) return
     if (open && !element.open) element.showModal()

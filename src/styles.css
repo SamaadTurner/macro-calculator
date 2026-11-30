@@ -1745,14 +1745,6 @@ a.btn {
   font-weight: 700;
 }
 
-.food-video {
-  width: 100%;
-  max-height: 260px;
-  border-radius: var(--radius-sm);
-  background: #000;
-  object-fit: cover;
-}
-
 /* ==========================================================================
    Scan button (every tab) and its sheet
    ========================================================================== */
@@ -1809,30 +1801,113 @@ a.btn {
   gap: 12px;
 }
 
-/* The camera view with a box to aim the barcode at, like scanner apps */
-.scan-view {
-  position: relative;
+/* The scanner fills the whole screen, like Yuka: the camera behind, a box to aim at,
+   round buttons on top and the hint at the bottom. Always dark, whatever the theme. */
+.scanner-full {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   overflow: hidden;
-  aspect-ratio: 4 / 3;
-  max-height: 52vh;
-  border-radius: var(--radius-sm);
+  background: #000;
+  color: #fff;
+}
+
+.scanner-full::backdrop {
   background: #000;
 }
 
-.scan-view .food-video {
+.scanner-video {
   position: absolute;
   inset: 0;
+  width: 100%;
   height: 100%;
-  max-height: none;
-  border-radius: 0;
+  object-fit: cover;
+}
+
+.scanner-top {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  display: flex;
+  justify-content: space-between;
+}
+
+.scanner-round {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  cursor: pointer;
+}
+
+/* The flashlight button turns light while the flashlight is on */
+.scanner-round[aria-pressed='true'] {
+  background: #fff;
+  color: #000;
+}
+
+.scanner-round:focus-visible,
+.scanner-type:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.scanner-bottom {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.scanner-hint {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  font-weight: 600;
+}
+
+.scanner-bottom .field-error:not(:empty) {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.75);
+  color: #ffb4ab;
+}
+
+.scanner-type {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .scan-frame {
   position: absolute;
-  top: 50%;
+  top: 45%;
   left: 50%;
-  width: 78%;
-  height: 40%;
+  width: min(80vw, 420px);
+  aspect-ratio: 16 / 10;
   transform: translate(-50%, -50%);
   border-radius: 10px;
   /* Darkens everything outside the box */
@@ -1905,12 +1980,6 @@ a.btn {
   }
 }
 
-.scan-hint {
-  color: var(--text-2);
-  font-weight: 600;
-  text-align: center;
-}
-
 .food-total {
   padding: 12px 14px;
   border-radius: var(--radius-sm);
@@ -1933,3 +2002,66 @@ a.btn {
   font-weight: 600;
 }
 
+
+/* ==========================================================================
+   What's new banner (returning users, until they press Got it)
+   ========================================================================== */
+.whats-new {
+  margin: 8px 0 20px;
+  padding: 16px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+
+.whats-new-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.whats-new-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.whats-new-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.whats-new-summary {
+  margin: 2px 0 0;
+  color: var(--text-2);
+}
+
+.whats-new-list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.whats-new-list a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.whats-new-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}

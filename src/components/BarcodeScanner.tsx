@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createBarcodeReader } from '../food/barcodeReader'
 import { FieldError } from './fields'
+import { CloseIcon, FlashlightIcon } from './Icons'
 
 interface BarcodeScannerProps {
   /** Makes the ids unique when the Log panel and the scan sheet both have a scanner. */
@@ -14,17 +15,29 @@ interface BarcodeScannerProps {
 type CameraCapabilities = MediaTrackCapabilities & { torch?: boolean; focusMode?: string[] }
 
 /**
- * Shows the back camera with a box to line the barcode up in, the way scanner apps do, and
- * reads food barcodes from it. The whole picture is read, so a barcode a little outside the
+ * Shows the back camera on the whole screen with a box to line the barcode up in, the way
+ * scanner apps do, and reads food barcodes from it. The whole picture is read, so a barcode a little outside the
  * box still counts; the box is there to show where to aim and how close to hold the phone.
  */
 export function BarcodeScanner({ idPrefix, onFound, onClose }: BarcodeScannerProps) {
+  const dialog = useRef<HTMLDialogElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const track = useRef<MediaStreamTrack | null>(null)
   const [hint, setHint] = useState('Starting the camera…')
   const [error, setError] = useState('')
   const [hasTorch, setHasTorch] = useState(false)
   const [torchOn, setTorchOn] = useState(false)
+
+  // The camera fills the whole screen, like Yuka and other scanner apps. showModal puts it above
+  // everything (even the scan sheet), keeps keyboard focus inside and sends Escape to onCancel.
+  useEffect(() => {
+    const element = dialog.current
+    if (element && !element.open) element.showModal()
+    return () => {
+      // close() hands focus back to the button that opened the scanner
+      if (element?.open) element.close()
+    }
+  }, [])
 
   useEffect(() => {
     let stream: MediaStream | null = null
@@ -112,31 +125,46 @@ export function BarcodeScanner({ idPrefix, onFound, onClose }: BarcodeScannerPro
   }
 
   return (
-    <div className="food-scanner stack" data-testid={`${idPrefix}-scanner`}>
-      <div className="scan-view">
-        <video ref={video} className="food-video" muted playsInline aria-label="Camera view for the barcode" />
-        <div className="scan-frame" aria-hidden="true">
-          <span className="scan-corner scan-corner-tl" />
-          <span className="scan-corner scan-corner-tr" />
-          <span className="scan-corner scan-corner-bl" />
-          <span className="scan-corner scan-corner-br" />
-          <span className="scan-line" />
-        </div>
+    <dialog
+      ref={dialog}
+      className="scanner-full"
+      data-testid={`${idPrefix}-scanner`}
+      aria-label="Barcode scanner"
+      onCancel={event => {
+        // Escape stops scanning; the parent decides what shows next
+        event.preventDefault()
+        onClose()
+      }}
+    >
+      <video ref={video} className="scanner-video" muted playsInline aria-label="Camera view for the barcode" />
+      <div className="scan-frame" aria-hidden="true">
+        <span className="scan-corner scan-corner-tl" />
+        <span className="scan-corner scan-corner-tr" />
+        <span className="scan-corner scan-corner-bl" />
+        <span className="scan-corner scan-corner-br" />
+        <span className="scan-line" />
       </div>
-      <p className="scan-hint" role="status">
-        {hint}
-      </p>
-      <FieldError id={`${idPrefix}-scan-error`} message={error} />
-      <div className="actions">
+
+      <div className="scanner-top">
+        <button type="button" className="scanner-round" onClick={() => onClose()} aria-label="Stop scanning">
+          <CloseIcon />
+        </button>
         {hasTorch ? (
-          <button type="button" className="btn btn-secondary btn-small" onClick={toggleTorch} aria-pressed={torchOn}>
-            {torchOn ? 'Flashlight off' : 'Flashlight'}
+          <button type="button" className="scanner-round" onClick={toggleTorch} aria-label="Flashlight" aria-pressed={torchOn}>
+            <FlashlightIcon />
           </button>
         ) : null}
-        <button type="button" className="btn btn-secondary btn-small" onClick={() => onClose()}>
-          Stop scanning
+      </div>
+
+      <div className="scanner-bottom">
+        <p className="scanner-hint" role="status">
+          {hint}
+        </p>
+        <FieldError id={`${idPrefix}-scan-error`} message={error} />
+        <button type="button" className="scanner-type" onClick={() => onClose()}>
+          Type the barcode instead
         </button>
       </div>
-    </div>
+    </dialog>
   )
 }
