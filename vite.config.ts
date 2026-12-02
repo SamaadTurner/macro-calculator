@@ -30,6 +30,9 @@ export default defineConfig({
       workbox: {
         // woff is only a fallback for old browsers that cannot install the app anyway.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // The link-preview image is only fetched by LinkedIn, Slack and the like, so the app
+        // should not download it for every user.
+        globIgnores: ['og-image.png'],
         cleanupOutdatedCaches: true,
       },
     }),
